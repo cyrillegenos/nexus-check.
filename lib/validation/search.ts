@@ -4,6 +4,7 @@ const normalizedText = z.string().trim().min(1).max(320);
 
 export const phoneSearchSchema = z.object({
   query: z.string().trim().min(5).max(32).regex(/^[+\d\s().-]+$/, "Format de numéro invalide."),
+  country: z.string().length(2).regex(/^[A-Z]{2}$/).optional(),
 });
 
 export const emailSearchSchema = z.object({
