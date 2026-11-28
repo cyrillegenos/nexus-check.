@@ -51,9 +51,10 @@ export default function Home() {
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
           PLATEFORME EN CONSTRUCTION
         </div>
-        <a href="#modules" className="text-sm text-slate-300 transition hover:text-cyan-200">
-          Explorer <ArrowUpRight className="ml-1 inline" size={15} />
-        </a>
+        <div className="flex items-center gap-4">
+          <a href="#modules" className="text-sm text-slate-300 transition hover:text-cyan-200">Explorer <ArrowUpRight className="ml-1 inline" size={15} /></a>
+          <a href="/dashboard" className="rounded-xl bg-cyan-300 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-200">Tableau de bord</a>
+        </div>
       </header>
 
       <section className="mx-auto grid w-full max-w-7xl gap-12 px-5 pb-20 pt-14 sm:px-8 lg:grid-cols-[1.15fr_.85fr] lg:items-center lg:pt-24">
@@ -70,8 +71,8 @@ export default function Home() {
           </p>
 
           <div className="mt-9 flex flex-wrap gap-3">
-            <a href="#modules" className="rounded-xl bg-cyan-300 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-200">
-              Découvrir les modules <ArrowUpRight className="ml-2 inline" size={16} />
+            <a href="/dashboard" className="rounded-xl bg-cyan-300 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-200">
+              Ouvrir le tableau de bord <ArrowUpRight className="ml-2 inline" size={16} />
             </a>
             <a href="#approche" className="rounded-xl border border-slate-600/70 px-5 py-3 text-sm font-medium text-slate-200 transition hover:border-cyan-300/50 hover:text-cyan-100">
               Notre approche
