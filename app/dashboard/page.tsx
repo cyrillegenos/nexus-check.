@@ -1,0 +1,151 @@
+"use client";
+
+import { FormEvent, useMemo, useState } from "react";
+import {
+  Activity, ArrowLeft, ArrowUpRight, Building2, CheckCircle2,
+  CircleAlert, Globe2, LayoutDashboard, LockKeyhole, Mail,
+  Phone, Search, ShieldCheck, ShieldEllipsis
+} from "lucide-react";
+
+type ModuleId = "phone" | "email" | "web" | "business";
+
+const modules = [
+  { id: "phone" as const, name: "Téléphone", label: "PHONE CHECK", description: "Contrôle du format et préparation à l'analyse des signalements publics.", icon: Phone, placeholder: "+225 07 00 00 00 00" },
+  { id: "email" as const, name: "Adresse e-mail", label: "EMAIL CHECK", description: "Contrôle de syntaxe et préparation à l'analyse du domaine et de ses protections.", icon: Mail, placeholder: "contact@exemple.com" },
+  { id: "web" as const, name: "Site web", label: "WEB CHECK", description: "Contrôle de l'URL avant l'analyse du certificat et des signaux publics.", icon: Globe2, placeholder: "https://exemple.com" },
+  { id: "business" as const, name: "Entreprise", label: "BUSINESS CHECK", description: "Préparation à la recherche d'informations professionnelles publiques.", icon: Building2, placeholder: "Nom de l'entreprise" },
+];
+
+export default function DashboardPage() {
+  const [active, setActive] = useState<ModuleId>("web");
+  const [query, setQuery] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState("");
+  const current = useMemo(() => modules.find((item) => item.id === active)!, [active]);
+
+  function chooseModule(id: ModuleId) {
+    setActive(id);
+    setQuery("");
+    setError("");
+    setSubmitted(false);
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const value = query.trim();
+    setSubmitted(false);
+    if (!value) {
+      setError("Saisissez une information à examiner.");
+      return;
+    }
+    let valid = true;
+    if (active === "email") valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    if (active === "web") {
+      try {
+        const url = new URL(value);
+        valid = url.protocol === "http:" || url.protocol === "https:";
+      } catch { valid = false; }
+    }
+    if (active === "phone") valid = /^[+\d\s().-]{5,32}$/.test(value);
+    if (active === "business") valid = value.length <= 320;
+    if (!valid) {
+      setError(active === "email" ? "Cette adresse e-mail ne semble pas valide." : active === "web" ? "Entrez une URL complète commençant par http:// ou https://." : active === "phone" ? "Le format du numéro contient des caractères non acceptés." : "Le nom est trop long.");
+      return;
+    }
+    setError("");
+    setSubmitted(true);
+  }
+
+  return (
+    <main className="min-h-screen lg:grid lg:grid-cols-[260px_1fr]">
+      <aside className="border-b border-white/10 bg-slate-950/40 p-5 lg:min-h-screen lg:border-b-0 lg:border-r">
+        <a href="/" className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-300/30 bg-cyan-300/10 text-cyan-200"><ShieldCheck size={22} /></span>
+          <span className="text-sm font-bold tracking-[0.2em] text-white">NEXUS<span className="text-cyan-300"> CHECK</span></span>
+        </a>
+        <div className="mt-10">
+          <p className="mb-3 px-3 text-[10px] font-semibold tracking-[0.2em] text-slate-600">ESPACE DE TRAVAIL</p>
+          <a href="/dashboard" className="flex items-center gap-3 rounded-xl border border-cyan-300/15 bg-cyan-300/10 px-3 py-3 text-sm text-cyan-100"><LayoutDashboard size={17} /> Tableau de bord</a>
+        </div>
+        <div className="mt-8">
+          <p className="mb-3 px-3 text-[10px] font-semibold tracking-[0.2em] text-slate-600">MODULES</p>
+          <nav className="space-y-1">
+            {modules.map(({ id, name, icon: Icon }) => (
+              <button key={id} onClick={() => chooseModule(id)} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${active === id ? "bg-white/8 text-white" : "text-slate-400 hover:bg-white/5 hover:text-slate-200"}`}>
+                <Icon size={17} className={active === id ? "text-cyan-300" : "text-slate-500"} />{name}
+              </button>
+            ))}
+          </nav>
+        </div>
+        <div className="mt-10 rounded-2xl border border-emerald-300/15 bg-emerald-300/5 p-4">
+          <div className="flex items-center gap-2 text-xs font-medium text-emerald-200"><span className="h-2 w-2 rounded-full bg-emerald-300" /> Interface opérationnelle</div>
+          <p className="mt-2 text-xs leading-5 text-slate-500">Les moteurs d'analyse externes ne sont pas encore connectés.</p>
+        </div>
+        <a href="/" className="mt-8 inline-flex items-center gap-2 text-xs text-slate-500 transition hover:text-cyan-200"><ArrowLeft size={14} /> Retour à l'accueil</a>
+      </aside>
+
+      <section className="min-w-0 px-5 py-7 sm:px-8 lg:px-10 lg:py-10">
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-xs tracking-[0.2em] text-cyan-300">NEXUS INTELLIGENCE / CONSOLE</p>
+            <h1 className="mt-2 text-2xl font-semibold text-white sm:text-3xl">Tableau de bord</h1>
+            <p className="mt-2 text-sm text-slate-400">Choisissez un module pour préparer une vérification.</p>
+          </div>
+          <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-slate-400"><LockKeyhole size={14} className="text-cyan-300" /> Session locale de démonstration</div>
+        </header>
+
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {modules.map(({ id, name, label, icon: Icon }) => (
+            <button key={id} onClick={() => chooseModule(id)} className={`panel rounded-2xl p-4 text-left transition hover:border-cyan-300/30 ${active === id ? "border-cyan-300/40 bg-cyan-300/[0.06]" : ""}`}>
+              <div className="flex items-center justify-between"><span className="rounded-xl bg-cyan-300/10 p-2.5 text-cyan-200"><Icon size={19} /></span><ArrowUpRight size={15} className="text-slate-600" /></div>
+              <p className="mt-4 text-sm font-semibold text-white">{name}</p>
+              <p className="mt-1 text-[10px] tracking-[0.16em] text-slate-600">{label}</p>
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-8 grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(280px,.65fr)]">
+          <section className="panel rounded-3xl p-5 sm:p-7">
+            <div className="flex items-start gap-4">
+              <span className="rounded-2xl border border-cyan-300/20 bg-cyan-300/10 p-3 text-cyan-200"><current.icon size={22} /></span>
+              <div><p className="text-[10px] tracking-[0.2em] text-cyan-300">{current.label}</p><h2 className="mt-1 text-xl font-semibold text-white">Nouvelle vérification</h2><p className="mt-2 text-sm leading-6 text-slate-400">{current.description}</p></div>
+            </div>
+            <form onSubmit={handleSubmit} className="mt-8">
+              <label htmlFor="nexus-query" className="mb-2 block text-xs font-medium text-slate-300">Information à examiner</label>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <input id="nexus-query" value={query} onChange={(event) => { setQuery(event.target.value); setError(""); setSubmitted(false); }} placeholder={current.placeholder} className="min-w-0 flex-1 rounded-xl border border-white/10 bg-slate-950/60 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300/50" />
+                <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-300 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-200"><Search size={16} /> Contrôler le format</button>
+              </div>
+              {error && <p role="alert" className="mt-3 flex items-center gap-2 text-xs text-rose-300"><CircleAlert size={15} />{error}</p>}
+            </form>
+            {submitted && (
+              <div className="mt-6 rounded-2xl border border-emerald-300/20 bg-emerald-300/5 p-5">
+                <div className="flex items-center gap-2 text-sm font-semibold text-emerald-200"><CheckCircle2 size={18} /> Format accepté</div>
+                <p className="mt-2 break-all text-sm text-slate-200">{query.trim()}</p>
+                <div className="mt-4 rounded-xl border border-amber-300/15 bg-amber-300/5 p-4">
+                  <p className="flex items-center gap-2 text-xs font-semibold text-amber-100"><Activity size={15} /> Analyse approfondie indisponible</p>
+                  <p className="mt-2 text-xs leading-5 text-slate-400">Le format est accepté par l'interface. Aucune recherche externe, vérification de réputation ou conclusion sur la fiabilité n'a été effectuée.</p>
+                </div>
+              </div>
+            )}
+            <p className="mt-6 text-[11px] leading-5 text-slate-600">Conseil : n'entrez pas de mot de passe, de code de validation, de donnée bancaire ou d'information privée.</p>
+          </section>
+
+          <aside className="space-y-5">
+            <div className="panel rounded-3xl p-5">
+              <div className="flex items-center gap-2 text-sm font-semibold text-white"><ShieldEllipsis size={18} className="text-cyan-300" /> État des moteurs</div>
+              <div className="mt-5 space-y-4">
+                {["Téléphone", "E-mail", "Web", "Entreprise"].map((item) => <div key={item} className="flex items-center justify-between text-xs"><span className="text-slate-400">{item}</span><span className="rounded-full border border-amber-300/15 bg-amber-300/5 px-2 py-1 text-[10px] text-amber-200">Non connecté</span></div>)}
+              </div>
+            </div>
+            <div className="rounded-3xl border border-cyan-300/15 bg-cyan-300/[0.04] p-5">
+              <p className="text-xs font-semibold text-cyan-100">Une règle fondamentale</p>
+              <p className="mt-2 text-sm leading-6 text-slate-400">Un résultat inconnu n'est pas un résultat négatif. NEXUS CHECK affichera les sources, la date et les limites avant toute conclusion.</p>
+            </div>
+          </aside>
+        </div>
+        <footer className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5 text-[11px] text-slate-600"><span>© {new Date().getFullYear()} NEXUS CHECK</span><span className="flex items-center gap-2"><Activity size={13} /> Phase 1 · Interface de vérification</span></footer>
+      </section>
+    </main>
+  );
+}
