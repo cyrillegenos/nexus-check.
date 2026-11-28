@@ -16,6 +16,15 @@ const modules = [
   { id: "business" as const, name: "Entreprise", label: "BUSINESS CHECK", description: "Préparation à la recherche d'informations professionnelles publiques.", icon: Building2, placeholder: "Nom de l'entreprise" },
 ];
 
+type EmailResult = {
+  email: string; domain: string; checkedAt: string; source: string;
+  mx: { found: boolean; records: string[] };
+  spf: { found: boolean; records: string[] };
+  dmarc: { found: boolean; records: string[] };
+  dkim: { status: string; reason: string };
+  limitations: string[];
+};
+
 type WebResult = {
   domain: string;
   checkedAt: string;
@@ -48,6 +57,7 @@ export default function DashboardPage() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [webResult, setWebResult] = useState<WebResult | null>(null);
+  const [emailResult, setEmailResult] = useState<EmailResult | null>(null);
   const current = useMemo(() => modules.find((item) => item.id === active)!, [active]);
 
   function chooseModule(id: ModuleId) {
@@ -56,6 +66,7 @@ export default function DashboardPage() {
     setError("");
     setSubmitted(false);
     setWebResult(null);
+    setEmailResult(null);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -81,6 +92,20 @@ export default function DashboardPage() {
       return;
     }
     setError("");
+    if (active === "email") {
+      setIsLoading(true);
+      setEmailResult(null);
+      try {
+        const response = await fetch("/api/check/email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: value }) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "La vérification e-mail a échoué.");
+        setEmailResult(data as EmailResult);
+        setSubmitted(true);
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : "Impossible de joindre le moteur EMAIL CHECK.");
+      } finally { setIsLoading(false); }
+      return;
+    }
     if (active === "web") {
       setIsLoading(true);
       setWebResult(null);
@@ -127,7 +152,7 @@ export default function DashboardPage() {
         </div>
         <div className="mt-10 rounded-2xl border border-emerald-300/15 bg-emerald-300/5 p-4">
           <div className="flex items-center gap-2 text-xs font-medium text-emerald-200"><span className="h-2 w-2 rounded-full bg-emerald-300" /> Interface opérationnelle</div>
-          <p className="mt-2 text-xs leading-5 text-slate-500">Les moteurs d'analyse externes ne sont pas encore connectés.</p>
+          <p className="mt-2 text-xs leading-5 text-slate-500">WEB CHECK et EMAIL CHECK utilisent des sources DNS publiques. Les autres moteurs sont en préparation.</p>
         </div>
         <a href="/" className="mt-8 inline-flex items-center gap-2 text-xs text-slate-500 transition hover:text-cyan-200"><ArrowLeft size={14} /> Retour à l'accueil</a>
       </aside>
@@ -162,11 +187,24 @@ export default function DashboardPage() {
               <label htmlFor="nexus-query" className="mb-2 block text-xs font-medium text-slate-300">Information à examiner</label>
               <div className="flex flex-col gap-3 sm:flex-row">
                 <input id="nexus-query" value={query} onChange={(event) => { setQuery(event.target.value); setError(""); setSubmitted(false); }} placeholder={current.placeholder} className="min-w-0 flex-1 rounded-xl border border-white/10 bg-slate-950/60 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300/50" />
-                <button type="submit" disabled={isLoading} className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-300 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-200 disabled:cursor-wait disabled:opacity-60"><Search size={16} /> {isLoading ? "Analyse DNS..." : active === "web" ? "Lancer l'analyse DNS" : "Contrôler le format"}</button>
+                <button type="submit" disabled={isLoading} className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-300 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-200 disabled:cursor-wait disabled:opacity-60"><Search size={16} /> {isLoading ? "Analyse DNS..." : active === "web" || active === "email" ? "Lancer l'analyse DNS" : "Contrôler le format"}</button>
               </div>
               {error && <p role="alert" className="mt-3 flex items-center gap-2 text-xs text-rose-300"><CircleAlert size={15} />{error}</p>}
             </form>
-            {submitted && active !== "web" && (
+            {submitted && active === "email" && emailResult && (
+              <div className="mt-6 space-y-4">
+                <div className="rounded-2xl border border-emerald-300/20 bg-emerald-300/5 p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2"><p className="flex items-center gap-2 text-sm font-semibold text-emerald-200"><CheckCircle2 size={18} /> Analyse du domaine terminée</p><span className="text-[10px] text-slate-500">{new Date(emailResult.checkedAt).toLocaleString("fr-FR")}</span></div>
+                  <p className="mt-2 break-all text-sm text-white">{emailResult.email}</p><p className="mt-1 text-[11px] text-slate-500">Domaine : {emailResult.domain} · Source : {emailResult.source}</p>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {([["Serveurs MX", emailResult.mx], ["Protection SPF", emailResult.spf], ["Politique DMARC", emailResult.dmarc]] as const).map(([label, record]) => <div key={label} className="rounded-xl border border-white/10 bg-slate-950/40 p-4"><p className="text-xs text-slate-400">{label}</p><p className="mt-2 text-sm font-semibold text-white">{record.found ? "Enregistrement trouvé" : "Non détecté"}</p>{record.records.map((value) => <p key={value} className="mt-2 break-all text-[11px] text-slate-500">{value}</p>)}</div>)}
+                  <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4"><p className="text-xs text-slate-400">Protection DKIM</p><p className="mt-2 text-sm font-semibold text-white">Non vérifiée</p><p className="mt-2 text-[11px] leading-4 text-slate-500">{emailResult.dkim.reason}</p></div>
+                </div>
+                <div className="rounded-xl border border-amber-300/15 bg-amber-300/5 p-4"><p className="text-xs font-semibold text-amber-100">Limites de cette analyse</p>{emailResult.limitations.map((item) => <p key={item} className="mt-2 text-xs leading-5 text-slate-400">• {item}</p>)}</div>
+              </div>
+            )}
+            {submitted && active !== "web" && active !== "email" && (
               <div className="mt-6 rounded-2xl border border-emerald-300/20 bg-emerald-300/5 p-5">
                 <div className="flex items-center gap-2 text-sm font-semibold text-emerald-200"><CheckCircle2 size={18} /> Format accepté</div>
                 <p className="mt-2 break-all text-sm text-slate-200">{query.trim()}</p>
@@ -246,7 +284,7 @@ export default function DashboardPage() {
             <div className="panel rounded-3xl p-5">
               <div className="flex items-center gap-2 text-sm font-semibold text-white"><ShieldEllipsis size={18} className="text-cyan-300" /> État des moteurs</div>
               <div className="mt-5 space-y-4">
-                {["Téléphone", "E-mail", "Web", "Entreprise"].map((item) => <div key={item} className="flex items-center justify-between text-xs"><span className="text-slate-400">{item}</span><span className="rounded-full border border-amber-300/15 bg-amber-300/5 px-2 py-1 text-[10px] text-amber-200">Non connecté</span></div>)}
+                {[{name:"Téléphone",state:"En préparation"},{name:"E-mail",state:"Actif"},{name:"Web",state:"Actif"},{name:"Entreprise",state:"En préparation"}].map((item) => <div key={item.name} className="flex items-center justify-between text-xs"><span className="text-slate-400">{item.name}</span><span className={`rounded-full border px-2 py-1 text-[10px] ${item.state === "Actif" ? "border-emerald-300/20 bg-emerald-300/5 text-emerald-200" : "border-amber-300/15 bg-amber-300/5 text-amber-200"}`}>{item.state}</span></div>)}
               </div>
             </div>
             <div className="rounded-3xl border border-cyan-300/15 bg-cyan-300/[0.04] p-5">
