@@ -30,7 +30,7 @@ NEXUS CHECK aide à évaluer des signaux publics liés à un numéro de téléph
 - Vitest pour les tests
 - Déploiement prévu sur Vercel
 
-WEB CHECK et EMAIL CHECK interrogent déjà des sources DNS publiques. Les autres moteurs sont en préparation. Les clés API resteront côté serveur.
+WEB CHECK et EMAIL CHECK interrogent déjà des sources DNS publiques. PHONE CHECK v1 contrôle la structure et les préfixes internationaux sans identifier de personne. BUSINESS CHECK propose une recherche guidée dans le registre officiel du Tribunal de commerce d’Abidjan ; la consultation et la confirmation restent manuelles. Les clés API resteront côté serveur.
 
 ## Démarrage local
 
@@ -58,7 +58,7 @@ Copie `.env.example` vers `.env.local` si nécessaire. Ne place jamais de vraie 
 
 ## État du projet
 
-Phase 1 : interface publique, WEB CHECK (DNS, RDAP, Certificate Transparency) et EMAIL CHECK (MX, SPF, DMARC). PHONE CHECK v1 contrôle le format et les préfixes internationaux. BUSINESS CHECK reste en préparation.
+Phase 1 : interface publique, WEB CHECK (DNS, RDAP, Certificate Transparency), EMAIL CHECK (MX, SPF, DMARC), PHONE CHECK v1 (structure et préfixes) et BUSINESS CHECK guidé vers le registre officiel ivoirien.
 
 ## Licence
 
