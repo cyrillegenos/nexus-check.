@@ -49,3 +49,7 @@ Utiliser des variables d'environnement serveur. Le fichier `.env.example` ne con
 - Tests SSRF et anti-abus.
 - Politique de confidentialité et conditions d'utilisation.
 - Vérification des licences et conditions d'utilisation des sources de données.
+
+
+## Audit d'empreinte numérique
+Le module de recherche d'empreinte prépare les requêtes côté navigateur et n'envoie pas la coordonnée à une API NEXUS CHECK. L'ouverture d'un lien transmet toutefois la requête au moteur externe choisi. L'interface exige une confirmation de propriété ou d'autorisation. Aucun endpoint de récupération de compte n'est automatisé et aucun compte privé n'est énuméré. Les utilisateurs ne doivent jamais saisir de mot de passe, code OTP ou cookie.
