@@ -184,7 +184,7 @@ export async function POST(request: NextRequest) {
       .filter((value) => value.replace(/^"+|"+$/g, "").trim().toLowerCase().startsWith("v=dmarc1"));
     const [rdap, certificateTransparency] = await Promise.all([
       lookupRdap(domain),
-      lookupCertificateTransparency(domain),
+      lookupCertificateTransparency(domain).catch(() => ({ status: "unavailable" as const, entries: [] })),
     ]);
 
     const hasAddress = records.some((record) => (record.type === "A" || record.type === "AAAA") && record.answers.length > 0);
