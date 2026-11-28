@@ -8,12 +8,16 @@ NEXUS CHECK aide à évaluer des signaux publics liés à un numéro de téléph
 
 ## Modules prévus
 
-- **Phone Check** : format, pays, opérateur lorsque cette donnée est disponible, signalements publics de spam ou d'arnaque.
-- **Email Check** : syntaxe, domaine, enregistrements DNS/MX et configuration SPF, DKIM et DMARC lorsque vérifiable.
+- **Phone Check** : détection du pays à partir de l’indicatif international et métadonnées de numérotation.
+- **Email Check** : syntaxe, domaine, DNS/MX, SPF, DKIM, DMARC et recherche guidée des mentions publiques de l’adresse.
 - **Web Check** : HTTPS, certificat, informations RDAP et indicateurs publics de phishing ou de logiciel malveillant.
 - **Business Check** : informations professionnelles publiées dans des registres ou sources officielles.
 - **NEXUS AI** : synthèse explicable des éléments collectés, contradictions et recommandations.
 - **Threat Intelligence** : tendances et signaux publics de fraude et de phishing.
+
+## Audit d’empreinte numérique personnelle
+
+La page « Mon empreinte numérique » prépare des recherches exactes dans plusieurs moteurs publics directement depuis le navigateur. Elle ne collecte pas les résultats à la place de l’utilisateur et ne prétend pas découvrir les comptes privés associés à une coordonnée. Les liens de gestion de comptes servent à vérifier et gérer uniquement les comptes de l’utilisateur. Les moteurs externes reçoivent la requête lorsque l’utilisateur ouvre un lien.
 
 ## Ce que NEXUS CHECK ne fait pas
 
