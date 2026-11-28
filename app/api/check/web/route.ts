@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { normalizeDomain } from "@/lib/validation/domain";
 
 export const runtime = "nodejs";
 
@@ -17,24 +18,6 @@ const recordTypes = [
   { type: "TXT", code: 16 },
 ] as const;
 
-function normalizeDomain(input: string): string {
-  const candidate = /^[a-z][a-z0-9+.-]*:\/\//i.test(input) ? input : `https://${input}`;
-  const url = new URL(candidate);
-  if (!["http:", "https:"].includes(url.protocol)) throw new Error("Protocole non accepté.");
-  if (url.username || url.password || url.port) throw new Error("Identifiants et ports personnalisés non acceptés.");
-  const hostname = url.hostname.toLowerCase().replace(/\.$/, "");
-  if (!hostname || hostname.length > 253 || hostname.includes(":")) throw new Error("Nom de domaine invalide.");
-  if (hostname === "localhost" || hostname.endsWith(".localhost") || hostname.endsWith(".local") || hostname.endsWith(".internal")) {
-    throw new Error("Les domaines locaux ou internes ne sont pas acceptés.");
-  }
-  if (/^\d+(\.\d+){3}$/.test(hostname)) throw new Error("Saisissez un nom de domaine, pas une adresse IP.");
-  const labels = hostname.split(".");
-  if (labels.length < 2 || labels.some((label) => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))) {
-    throw new Error("Nom de domaine invalide.");
-  }
-  return hostname;
-}
-
 async function lookupDns(name: string, type: string): Promise<DnsResponse> {
   const endpoint = new URL("https://cloudflare-dns.com/dns-query");
   endpoint.searchParams.set("name", name);
@@ -50,7 +33,12 @@ async function lookupDns(name: string, type: string): Promise<DnsResponse> {
 
 export async function POST(request: NextRequest) {
   try {
-    const body: unknown = await request.json();
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: "Corps de requête JSON invalide." }, { status: 400 });
+    }
     const parsed = requestSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json({ error: "Saisissez un nom de domaine ou une URL valide." }, { status: 400 });
@@ -74,11 +62,11 @@ export async function POST(request: NextRequest) {
     }));
 
     const txt = records.find((record) => record.type === "TXT")?.answers ?? [];
-    const spf = txt.filter((value) => value.toLowerCase().startsWith('"v=spf1') || value.toLowerCase().startsWith("v=spf1"));
+    const spf = txt.filter((value) => value.replace(/^"+|"+$/g, "").trim().toLowerCase().startsWith("v=spf1"));
     const dmarcResponse = await lookupDns(`_dmarc.${domain}`, "TXT");
     const dmarc = (dmarcResponse.Answer ?? [])
       .map((answer) => answer.data ?? "")
-      .filter((value) => value.toLowerCase().includes("v=dmarc1"));
+      .filter((value) => value.replace(/^"+|"+$/g, "").trim().toLowerCase().startsWith("v=dmarc1"));
 
     const hasAddress = records.some((record) => (record.type === "A" || record.type === "AAAA") && record.answers.length > 0);
     const hasMx = (records.find((record) => record.type === "MX")?.answers.length ?? 0) > 0;
