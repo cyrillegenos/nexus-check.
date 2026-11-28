@@ -182,6 +182,7 @@ export default function DashboardPage() {
         <div className="mt-10">
           <p className="mb-3 px-3 text-[10px] font-semibold tracking-[0.2em] text-slate-600">ESPACE DE TRAVAIL</p>
           <a href="/dashboard" className="flex items-center gap-3 rounded-xl border border-cyan-300/15 bg-cyan-300/10 px-3 py-3 text-sm text-cyan-100"><LayoutDashboard size={17} /> Tableau de bord</a>
+          <a href="/dashboard/footprint" className="mt-2 flex items-center gap-3 rounded-xl border border-white/10 px-3 py-3 text-sm text-slate-300 transition hover:border-cyan-300/20 hover:bg-white/5"><Search size={17} /> Mon empreinte numérique</a>
         </div>
         <div className="mt-8">
           <p className="mb-3 px-3 text-[10px] font-semibold tracking-[0.2em] text-slate-600">MODULES</p>
