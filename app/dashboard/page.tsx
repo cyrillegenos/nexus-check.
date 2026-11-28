@@ -28,7 +28,8 @@ type EmailResult = {
   mx: { found: boolean; records: string[] };
   spf: { found: boolean; records: string[] };
   dmarc: { found: boolean; records: string[] };
-  dkim: { status: string; reason: string };
+  dkim: { status: string; reason: string; selectorsFound: { selector: string; records: string[] }[] };
+  warnings: string[];
   limitations: string[];
 };
 
@@ -256,8 +257,9 @@ export default function DashboardPage() {
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {([["Serveurs MX", emailResult.mx], ["Protection SPF", emailResult.spf], ["Politique DMARC", emailResult.dmarc]] as const).map(([label, record]) => <div key={label} className="rounded-xl border border-white/10 bg-slate-950/40 p-4"><p className="text-xs text-slate-400">{label}</p><p className="mt-2 text-sm font-semibold text-white">{record.found ? "Enregistrement trouvé" : "Non détecté"}</p>{record.records.map((value) => <p key={value} className="mt-2 break-all text-[11px] text-slate-500">{value}</p>)}</div>)}
-                  <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4"><p className="text-xs text-slate-400">Protection DKIM</p><p className="mt-2 text-sm font-semibold text-white">Non vérifiée</p><p className="mt-2 text-[11px] leading-4 text-slate-500">{emailResult.dkim.reason}</p></div>
+                  <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4"><p className="text-xs text-slate-400">Protection DKIM</p><p className="mt-2 text-sm font-semibold text-white">{emailResult.dkim.selectorsFound.length ? "Enregistrement(s) détecté(s)" : "Non détecté sur les sélecteurs testés"}</p><p className="mt-2 text-[11px] leading-4 text-slate-500">{emailResult.dkim.reason}</p>{emailResult.dkim.selectorsFound.map((entry) => <p key={entry.selector} className="mt-2 break-all text-[11px] text-cyan-200">Sélecteur {entry.selector}</p>)}</div>
                 </div>
+                {emailResult.warnings.length > 0 && <div className="rounded-xl border border-amber-300/20 bg-amber-300/5 p-4"><p className="text-xs font-semibold text-amber-100">Points à examiner</p>{emailResult.warnings.map((item) => <p key={item} className="mt-2 text-xs leading-5 text-slate-300">• {item}</p>)}</div>}
                 <div className="rounded-xl border border-amber-300/15 bg-amber-300/5 p-4"><p className="text-xs font-semibold text-amber-100">Limites de cette analyse</p>{emailResult.limitations.map((item) => <p key={item} className="mt-2 text-xs leading-5 text-slate-400">• {item}</p>)}</div>
               </div>
             )}
