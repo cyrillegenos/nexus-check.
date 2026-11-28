@@ -19,6 +19,8 @@ The API queries Cloudflare DNS-over-HTTPS for:
 
 Responses include the normalized domain, check timestamp, DNS source, observed answers, a small summary and explicit limitations.
 
+The API also queries the public RDAP aggregator at `rdap.org` for registration metadata where available. It may return the registrar, registration/update/expiration dates, domain status and nameservers. Some registries redact or omit these fields, and RDAP availability can vary by TLD.
+
 ## Input restrictions
 
 - Only HTTP and HTTPS URL schemes are accepted when a URL is supplied.
@@ -32,8 +34,7 @@ DNS records are technical observations, not a trust verdict. A missing A/AAAA, M
 
 ## Not implemented yet
 
-- TLS certificate inspection
-- Domain registration / RDAP age
+- Live TLS certificate inspection
 - Phishing and malware reputation feeds
 - Website content analysis
 - Historical DNS
