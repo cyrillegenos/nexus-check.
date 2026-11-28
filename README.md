@@ -50,6 +50,7 @@ Copie `.env.example` vers `.env.local` si nécessaire. Ne place jamais de vraie 
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
+- [PHONE CHECK](docs/PHONE-CHECK.md)
 - [EMAIL CHECK](docs/EMAIL-CHECK.md)
 - [WEB CHECK](docs/WEB-CHECK.md)
 - [Sécurité et confidentialité](docs/SECURITY.md)
@@ -57,7 +58,7 @@ Copie `.env.example` vers `.env.local` si nécessaire. Ne place jamais de vraie 
 
 ## État du projet
 
-Phase 1 : interface publique, WEB CHECK (DNS, RDAP, Certificate Transparency) et EMAIL CHECK (MX, SPF, DMARC). PHONE CHECK et BUSINESS CHECK restent en préparation.
+Phase 1 : interface publique, WEB CHECK (DNS, RDAP, Certificate Transparency) et EMAIL CHECK (MX, SPF, DMARC). PHONE CHECK v1 contrôle le format et les préfixes internationaux. BUSINESS CHECK reste en préparation.
 
 ## Licence
 
