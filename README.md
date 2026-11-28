@@ -30,7 +30,7 @@ NEXUS CHECK aide à évaluer des signaux publics liés à un numéro de téléph
 - Vitest pour les tests
 - Déploiement prévu sur Vercel
 
-Les intégrations externes et les fonctions d'analyse seront ajoutées progressivement. Les clés API resteront côté serveur.
+WEB CHECK et EMAIL CHECK interrogent déjà des sources DNS publiques. Les autres moteurs sont en préparation. Les clés API resteront côté serveur.
 
 ## Démarrage local
 
@@ -50,12 +50,14 @@ Copie `.env.example` vers `.env.local` si nécessaire. Ne place jamais de vraie 
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
+- [EMAIL CHECK](docs/EMAIL-CHECK.md)
+- [WEB CHECK](docs/WEB-CHECK.md)
 - [Sécurité et confidentialité](docs/SECURITY.md)
 - [Feuille de route](docs/ROADMAP.md)
 
 ## État du projet
 
-Phase 0 : fondations du projet et interface initiale. Les vérifications réelles seront intégrées après définition et validation des sources de données autorisées.
+Phase 1 : interface publique, WEB CHECK (DNS, RDAP, Certificate Transparency) et EMAIL CHECK (MX, SPF, DMARC). PHONE CHECK et BUSINESS CHECK restent en préparation.
 
 ## Licence
 
