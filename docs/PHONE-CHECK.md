@@ -1,6 +1,6 @@
 # PHONE CHECK
 
-PHONE CHECK v1 effectue un contrôle de structure, sans recherche sur une personne.
+PHONE CHECK v2 contrôle les numéros à l'aide des métadonnées de numérotation de `libphonenumber-js/max`.
 
 ## Endpoint
 
@@ -10,14 +10,21 @@ PHONE CHECK v1 effectue un contrôle de structure, sans recherche sur une person
 { "query": "+225 07 00 00 00 00" }
 ```
 
-Le moteur retire les séparateurs, contrôle une longueur de 7 à 15 chiffres et, lorsque le numéro commence par `+`, associe le préfixe international à une table de pays et régions courants.
+Un numéro national sans indicatif est interprété par défaut selon le plan ivoirien (CI). Les numéros internationaux doivent inclure le préfixe `+`.
 
-## Limites
+## Résultats
 
-- Le contrôle ne confirme ni l'attribution ni l'activité du numéro.
-- Le préfixe donne une indication de pays/région, pas une localisation.
-- Aucun opérateur, propriétaire, adresse personnelle ou compte n'est recherché.
-- Aucun signalement public n'est agrégé dans cette première version.
-- Un format accepté ne signifie pas qu'un numéro est joignable ou fiable.
+- Format international et format national normalisés.
+- Pays et indicatif associés au plan de numérotation.
+- Distinction entre numéro possible et numéro valide selon les métadonnées.
+- Type de ligne théorique lorsqu'il est connu (mobile, fixe, etc.).
 
-Une prochaine version pourra ajouter une bibliothèque de numérotation avec métadonnées à jour, puis des sources de signalements publics modérées et traçables.
+## Limites et confidentialité
+
+- Une validation de plan ne confirme ni l'attribution, ni l'activité, ni la joignabilité du numéro.
+- Le type de ligne est une classification théorique, pas l'identification de l'opérateur actuel.
+- La portabilité rend les déductions d'opérateur à partir des préfixes peu fiables.
+- Aucun propriétaire, emplacement, compte ou signalement privé n'est recherché.
+- Aucun signalement communautaire n'est encore agrégé.
+
+Une évolution vers des signaux de réputation publics devra reposer sur des sources autorisées, une modération anti-abus et des seuils empêchant les accusations à partir d'un seul signalement.
