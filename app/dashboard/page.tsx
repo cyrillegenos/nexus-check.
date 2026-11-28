@@ -33,6 +33,10 @@ type WebResult = {
     statuses?: string[];
     nameservers?: string[];
   };
+  certificateTransparency: {
+    status: "available" | "no_records" | "unavailable" | "too_large";
+    entries: { id: string | null; commonName: string | null; names: string[]; issuer: string | null; validFrom: string | null; validUntil: string | null }[];
+  };
   summary: { resolvesToAddress: boolean; hasMailServer: boolean };
   limitations: string[];
 };
@@ -200,6 +204,30 @@ export default function DashboardPage() {
                     </div>
                   ) : <p className="mt-2 text-xs leading-5 text-slate-400">{webResult.registration.status === "not_found" ? "Aucune fiche RDAP n'a été trouvée pour ce domaine." : "Le service RDAP n'a pas fourni de réponse exploitable."}</p>}
                   <p className="mt-3 text-[10px] text-slate-600">Source : service RDAP public. Les dates et champs peuvent être masqués ou absents.</p>
+                </div>
+                <div className="rounded-xl border border-cyan-300/15 bg-cyan-300/[0.04] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-cyan-100">Certificats publiés (Certificate Transparency)</p>
+                    <span className="text-[10px] text-slate-500">Source : crt.sh</span>
+                  </div>
+                  {webResult.certificateTransparency.status === "available" ? (
+                    <div className="mt-3 space-y-3">
+                      <p className="text-xs text-slate-400">{webResult.certificateTransparency.entries.length} certificat(s) récent(s) ou pertinent(s) affiché(s), après dédoublonnage.</p>
+                      {webResult.certificateTransparency.entries.map((entry, index) => (
+                        <div key={entry.id || index} className="rounded-lg border border-white/10 bg-slate-950/40 p-3">
+                          <p className="break-all text-xs font-medium text-white">{entry.commonName || entry.names[0] || "Nom non communiqué"}</p>
+                          <p className="mt-1 text-[10px] text-slate-500">Émetteur : {entry.issuer || "Non communiqué"}</p>
+                          <p className="mt-1 text-[10px] text-slate-500">Validité déclarée : {entry.validFrom ? new Date(entry.validFrom).toLocaleDateString("fr-FR") : "?"} au {entry.validUntil ? new Date(entry.validUntil).toLocaleDateString("fr-FR") : "?"}</p>
+                          {entry.names.length > 0 && <p className="mt-2 break-all text-[10px] leading-4 text-slate-400">{entry.names.slice(0, 5).join(" · ")}</p>}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="mt-2 text-xs leading-5 text-slate-400">
+                      {webResult.certificateTransparency.status === "no_records" ? "Aucun certificat correspondant n'a été retourné par le journal consulté." : webResult.certificateTransparency.status === "too_large" ? "La réponse du journal dépasse la limite de sécurité." : "Le journal de transparence est temporairement indisponible."}
+                    </p>
+                  )}
+                  <p className="mt-3 text-[10px] leading-4 text-amber-200/70">Important : ces entrées attestent de publications dans des journaux CT. Elles ne prouvent pas qu'un certificat est actuellement installé ou valide sur le serveur.</p>
                 </div>
                 <div className="rounded-xl border border-cyan-300/15 bg-cyan-300/[0.04] p-4">
                   <p className="text-xs font-semibold text-cyan-100">Enregistrements DNS observés</p>
