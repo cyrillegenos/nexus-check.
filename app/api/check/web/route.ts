@@ -56,6 +56,74 @@ async function lookupRdap(domain: string) {
   };
 }
 
+type CtEntry = {
+  id?: string;
+  issuer_name?: string;
+  common_name?: string;
+  name_value?: string;
+  not_before?: string;
+  not_after?: string;
+};
+
+async function lookupCertificateTransparency(domain: string) {
+  const endpoint = new URL("https://crt.sh/");
+  endpoint.searchParams.set("q", domain);
+  endpoint.searchParams.set("output", "json");
+  const response = await fetch(endpoint, {
+    headers: { accept: "application/json" },
+    cache: "no-store",
+    signal: AbortSignal.timeout(9000),
+  });
+
+  if (!response.ok) return { status: "unavailable" as const, entries: [] };
+  const reader = response.body?.getReader();
+  if (!reader) return { status: "unavailable" as const, entries: [] };
+
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > 1_000_000) {
+        await reader.cancel();
+        return { status: "too_large" as const, entries: [] };
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const raw = new TextDecoder().decode(
+    chunks.reduce((all, chunk) => {
+      const merged = new Uint8Array(all.length + chunk.length);
+      merged.set(all);
+      merged.set(chunk, all.length);
+      return merged;
+    }, new Uint8Array()),
+  );
+  const parsed = JSON.parse(raw) as CtEntry[];
+  if (!Array.isArray(parsed)) return { status: "unavailable" as const, entries: [] };
+
+  const unique = new Map<string, CtEntry>();
+  for (const item of parsed) {
+    const key = [item.id, item.common_name, item.not_before, item.not_after].join("|");
+    if (!unique.has(key)) unique.set(key, item);
+  }
+
+  const entries = [...unique.values()].slice(0, 12).map((item) => ({
+    id: item.id ?? null,
+    commonName: item.common_name ?? null,
+    names: (item.name_value ?? "").split("\\n").map((name) => name.trim()).filter(Boolean).slice(0, 10),
+    issuer: item.issuer_name ?? null,
+    validFrom: item.not_before ?? null,
+    validUntil: item.not_after ?? null,
+  }));
+  return { status: entries.length ? "available" as const : "no_records" as const, entries };
+}
+
 const recordTypes = [
   { type: "A", code: 1 },
   { type: "AAAA", code: 28 },
@@ -114,7 +182,10 @@ export async function POST(request: NextRequest) {
     const dmarc = (dmarcResponse.Answer ?? [])
       .map((answer) => answer.data ?? "")
       .filter((value) => value.replace(/^"+|"+$/g, "").trim().toLowerCase().startsWith("v=dmarc1"));
-    const rdap = await lookupRdap(domain);
+    const [rdap, certificateTransparency] = await Promise.all([
+      lookupRdap(domain),
+      lookupCertificateTransparency(domain),
+    ]);
 
     const hasAddress = records.some((record) => (record.type === "A" || record.type === "AAAA") && record.answers.length > 0);
     const hasMx = (records.find((record) => record.type === "MX")?.answers.length ?? 0) > 0;
@@ -129,13 +200,15 @@ export async function POST(request: NextRequest) {
         dmarc: { found: dmarc.length > 0, records: dmarc },
       },
       registration: rdap,
+      certificateTransparency,
       summary: {
         resolvesToAddress: hasAddress,
         hasMailServer: hasMx,
       },
       limitations: [
         "Les données RDAP proviennent du registre ou de son service RDAP et peuvent être masquées, incomplètes ou indisponibles.",
-        "Cette analyse ne vérifie pas encore le certificat TLS, la réputation ni les contenus du site.",
+        "Les certificats CT sont des certificats publiquement journalisés, pas une mesure du certificat TLS actuellement présenté par le site.",
+        "Cette analyse ne vérifie pas encore la connexion TLS en direct, la réputation ni les contenus du site.",
         "Les informations d'enregistrement ne prouvent pas l'identité réelle de l'exploitant du site.",
         "L'absence d'un enregistrement observé ne constitue pas, à elle seule, une preuve de fraude.",
       ],
