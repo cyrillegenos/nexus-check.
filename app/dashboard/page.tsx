@@ -22,6 +22,17 @@ type WebResult = {
   source: string;
   records: { type: string; answers: string[] }[];
   emailSecurity: { spf: { found: boolean; records: string[] }; dmarc: { found: boolean; records: string[] } };
+  registration: {
+    status: "available" | "not_found" | "unavailable";
+    name?: string;
+    handle?: string | null;
+    registrar?: string | null;
+    createdAt?: string | null;
+    updatedAt?: string | null;
+    expiresAt?: string | null;
+    statuses?: string[];
+    nameservers?: string[];
+  };
   summary: { resolvesToAddress: boolean; hasMailServer: boolean };
   limitations: string[];
 };
@@ -176,6 +187,19 @@ export default function DashboardPage() {
                   <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4"><p className="text-xs text-slate-400">Serveur e-mail MX</p><p className="mt-2 text-sm font-semibold text-white">{webResult.summary.hasMailServer ? "Enregistrement trouvé" : "Aucun MX observé"}</p></div>
                   <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4"><p className="text-xs text-slate-400">Protection SPF</p><p className="mt-2 text-sm font-semibold text-white">{webResult.emailSecurity.spf.found ? "Enregistrement trouvé" : "Non détectée"}</p>{webResult.emailSecurity.spf.records.map((record) => <p key={record} className="mt-2 break-all text-[11px] text-slate-500">{record}</p>)}</div>
                   <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4"><p className="text-xs text-slate-400">Politique DMARC</p><p className="mt-2 text-sm font-semibold text-white">{webResult.emailSecurity.dmarc.found ? "Enregistrement trouvé" : "Non détectée"}</p>{webResult.emailSecurity.dmarc.records.map((record) => <p key={record} className="mt-2 break-all text-[11px] text-slate-500">{record}</p>)}</div>
+                </div>
+                <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4">
+                  <p className="text-xs font-semibold text-white">Informations d'enregistrement (RDAP)</p>
+                  {webResult.registration.status === "available" ? (
+                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                      <div><p className="text-[10px] text-slate-500">Nom enregistré</p><p className="mt-1 break-all text-xs text-slate-200">{webResult.registration.name || webResult.domain}</p></div>
+                      <div><p className="text-[10px] text-slate-500">Bureau d'enregistrement</p><p className="mt-1 text-xs text-slate-200">{webResult.registration.registrar || "Non communiqué"}</p></div>
+                      <div><p className="text-[10px] text-slate-500">Date de création</p><p className="mt-1 text-xs text-slate-200">{webResult.registration.createdAt ? new Date(webResult.registration.createdAt).toLocaleDateString("fr-FR") : "Non communiquée"}</p></div>
+                      <div><p className="text-[10px] text-slate-500">Expiration déclarée</p><p className="mt-1 text-xs text-slate-200">{webResult.registration.expiresAt ? new Date(webResult.registration.expiresAt).toLocaleDateString("fr-FR") : "Non communiquée"}</p></div>
+                      <div className="sm:col-span-2"><p className="text-[10px] text-slate-500">Serveurs DNS</p><p className="mt-1 break-all text-xs text-slate-300">{webResult.registration.nameservers?.join(", ") || "Non communiqués"}</p></div>
+                    </div>
+                  ) : <p className="mt-2 text-xs leading-5 text-slate-400">{webResult.registration.status === "not_found" ? "Aucune fiche RDAP n'a été trouvée pour ce domaine." : "Le service RDAP n'a pas fourni de réponse exploitable."}</p>}
+                  <p className="mt-3 text-[10px] text-slate-600">Source : service RDAP public. Les dates et champs peuvent être masqués ou absents.</p>
                 </div>
                 <div className="rounded-xl border border-cyan-300/15 bg-cyan-300/[0.04] p-4">
                   <p className="text-xs font-semibold text-cyan-100">Enregistrements DNS observés</p>
