@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { parsePhoneNumberFromString } from "libphonenumber-js/max";
+import { isSupportedCountry, parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js/max";
 import { phoneSearchSchema } from "@/lib/validation/search";
 
 export const runtime = "nodejs";
@@ -18,7 +18,9 @@ export async function POST(request: NextRequest) {
   }
 
   const input = parsed.data.query.trim();
-  const defaultCountry = parsed.data.country ?? "CI";
+  const requestedCountry = parsed.data.country ?? "CI";
+  const defaultCountry: CountryCode = isSupportedCountry(requestedCountry) ? requestedCountry : "CI";
+  // An explicit international prefix takes precedence over the default country.
   const phone = parsePhoneNumberFromString(input, defaultCountry);
 
   if (!phone) {
