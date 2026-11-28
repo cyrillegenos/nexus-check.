@@ -16,6 +16,12 @@ const modules = [
   { id: "business" as const, name: "Entreprise", label: "BUSINESS CHECK", description: "Préparation à la recherche d'informations professionnelles publiques.", icon: Building2, placeholder: "Nom de l'entreprise" },
 ];
 
+type PhoneResult = {
+  input: string; normalized: string; checkedAt: string; format: string;
+  international: boolean; countryCallingCode: string | null;
+  countryOrRegion: string | null; countryStatus: string; limitations: string[];
+};
+
 type EmailResult = {
   email: string; domain: string; checkedAt: string; source: string;
   mx: { found: boolean; records: string[] };
@@ -58,6 +64,7 @@ export default function DashboardPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [webResult, setWebResult] = useState<WebResult | null>(null);
   const [emailResult, setEmailResult] = useState<EmailResult | null>(null);
+  const [phoneResult, setPhoneResult] = useState<PhoneResult | null>(null);
   const current = useMemo(() => modules.find((item) => item.id === active)!, [active]);
 
   function chooseModule(id: ModuleId) {
@@ -67,6 +74,7 @@ export default function DashboardPage() {
     setSubmitted(false);
     setWebResult(null);
     setEmailResult(null);
+    setPhoneResult(null);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -92,6 +100,20 @@ export default function DashboardPage() {
       return;
     }
     setError("");
+    if (active === "phone") {
+      setIsLoading(true);
+      setPhoneResult(null);
+      try {
+        const response = await fetch("/api/check/phone", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: value }) });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Le contrôle du numéro a échoué.");
+        setPhoneResult(data as PhoneResult);
+        setSubmitted(true);
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : "Impossible de joindre PHONE CHECK.");
+      } finally { setIsLoading(false); }
+      return;
+    }
     if (active === "email") {
       setIsLoading(true);
       setEmailResult(null);
@@ -152,7 +174,7 @@ export default function DashboardPage() {
         </div>
         <div className="mt-10 rounded-2xl border border-emerald-300/15 bg-emerald-300/5 p-4">
           <div className="flex items-center gap-2 text-xs font-medium text-emerald-200"><span className="h-2 w-2 rounded-full bg-emerald-300" /> Interface opérationnelle</div>
-          <p className="mt-2 text-xs leading-5 text-slate-500">WEB CHECK et EMAIL CHECK utilisent des sources DNS publiques. Les autres moteurs sont en préparation.</p>
+          <p className="mt-2 text-xs leading-5 text-slate-500">PHONE CHECK effectue un contrôle de format sans identification privée. EMAIL CHECK et WEB CHECK interrogent des sources DNS publiques. BUSINESS CHECK est en préparation.</p>
         </div>
         <a href="/" className="mt-8 inline-flex items-center gap-2 text-xs text-slate-500 transition hover:text-cyan-200"><ArrowLeft size={14} /> Retour à l'accueil</a>
       </aside>
@@ -187,10 +209,24 @@ export default function DashboardPage() {
               <label htmlFor="nexus-query" className="mb-2 block text-xs font-medium text-slate-300">Information à examiner</label>
               <div className="flex flex-col gap-3 sm:flex-row">
                 <input id="nexus-query" value={query} onChange={(event) => { setQuery(event.target.value); setError(""); setSubmitted(false); }} placeholder={current.placeholder} className="min-w-0 flex-1 rounded-xl border border-white/10 bg-slate-950/60 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300/50" />
-                <button type="submit" disabled={isLoading} className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-300 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-200 disabled:cursor-wait disabled:opacity-60"><Search size={16} /> {isLoading ? "Analyse DNS..." : active === "web" || active === "email" ? "Lancer l'analyse DNS" : "Contrôler le format"}</button>
+                <button type="submit" disabled={isLoading} className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-300 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-200 disabled:cursor-wait disabled:opacity-60"><Search size={16} /> {isLoading ? "Vérification..." : active === "web" || active === "email" ? "Lancer l'analyse DNS" : active === "phone" ? "Vérifier le numéro" : "Contrôler le format"}</button>
               </div>
               {error && <p role="alert" className="mt-3 flex items-center gap-2 text-xs text-rose-300"><CircleAlert size={15} />{error}</p>}
             </form>
+            {submitted && active === "phone" && phoneResult && (
+              <div className="mt-6 space-y-4">
+                <div className="rounded-2xl border border-emerald-300/20 bg-emerald-300/5 p-5">
+                  <p className="flex items-center gap-2 text-sm font-semibold text-emerald-200"><CheckCircle2 size={18} /> Format du numéro accepté</p>
+                  <p className="mt-3 break-all text-lg font-semibold text-white">{phoneResult.normalized}</p>
+                  <p className="mt-2 text-[11px] text-slate-500">Contrôle effectué le {new Date(phoneResult.checkedAt).toLocaleString("fr-FR")}</p>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4"><p className="text-xs text-slate-400">Préfixe international</p><p className="mt-2 text-sm font-semibold text-white">{phoneResult.countryCallingCode || "Non fourni ou non reconnu"}</p></div>
+                  <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4"><p className="text-xs text-slate-400">Pays / région associé</p><p className="mt-2 text-sm font-semibold text-white">{phoneResult.countryOrRegion || "Indéterminé"}</p></div>
+                </div>
+                <div className="rounded-xl border border-amber-300/15 bg-amber-300/5 p-4"><p className="text-xs font-semibold text-amber-100">Limites de PHONE CHECK</p>{phoneResult.limitations.map((item) => <p key={item} className="mt-2 text-xs leading-5 text-slate-400">• {item}</p>)}</div>
+              </div>
+            )}
             {submitted && active === "email" && emailResult && (
               <div className="mt-6 space-y-4">
                 <div className="rounded-2xl border border-emerald-300/20 bg-emerald-300/5 p-5">
