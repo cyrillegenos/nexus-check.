@@ -1,0 +1,42 @@
+# WEB CHECK
+
+## Endpoint
+
+- Method: `POST`
+- Path: `/api/check/web`
+- Body: `{ "query": "example.com" }`
+
+The endpoint accepts a domain name or an HTTP/HTTPS URL and extracts its hostname. It does not open the submitted website or download its content.
+
+## Current checks
+
+The API queries Cloudflare DNS-over-HTTPS for:
+
+- `A` and `AAAA`: observed address records
+- `MX`: published mail exchangers
+- `TXT`: text records, including SPF when present
+- `_dmarc.<domain> TXT`: DMARC policy when present
+
+Responses include the normalized domain, check timestamp, DNS source, observed answers, a small summary and explicit limitations.
+
+## Input restrictions
+
+- Only HTTP and HTTPS URL schemes are accepted when a URL is supplied.
+- User information, passwords and custom ports are rejected.
+- Local hostnames and common internal suffixes are rejected.
+- Literal IPv4 addresses are rejected; the feature is designed for domain names.
+
+## Interpretation
+
+DNS records are technical observations, not a trust verdict. A missing A/AAAA, MX, SPF or DMARC record can be normal depending on the domain's purpose and configuration. The current endpoint does not determine whether a site is fraudulent, safe, compromised or reputable.
+
+## Not implemented yet
+
+- TLS certificate inspection
+- Domain registration / RDAP age
+- Phishing and malware reputation feeds
+- Website content analysis
+- Historical DNS
+- Risk score
+
+These checks must be added only with clear source attribution, timestamps, rate limits and documented limitations.
