@@ -271,16 +271,6 @@ export default function DashboardPage() {
                 <div className="rounded-xl border border-amber-300/15 bg-amber-300/5 p-4"><p className="text-xs font-semibold text-amber-100">À savoir</p>{businessResult.limitations.map((item) => <p key={item} className="mt-2 text-xs leading-5 text-slate-400">• {item}</p>)}</div>
               </div>
             )}
-            {submitted && active === "phone" && (
-              <div className="mt-6 rounded-2xl border border-emerald-300/20 bg-emerald-300/5 p-5">
-                <div className="flex items-center gap-2 text-sm font-semibold text-emerald-200"><CheckCircle2 size={18} /> Format accepté</div>
-                <p className="mt-2 break-all text-sm text-slate-200">{query.trim()}</p>
-                <div className="mt-4 rounded-xl border border-amber-300/15 bg-amber-300/5 p-4">
-                  <p className="flex items-center gap-2 text-xs font-semibold text-amber-100"><Activity size={15} /> Analyse approfondie indisponible</p>
-                  <p className="mt-2 text-xs leading-5 text-slate-400">Le format est accepté par l'interface. Aucune recherche externe, vérification de réputation ou conclusion sur la fiabilité n'a été effectuée.</p>
-                </div>
-              </div>
-            )}
             {submitted && active === "web" && webResult && (
               <div className="mt-6 space-y-4">
                 <div className="rounded-2xl border border-emerald-300/20 bg-emerald-300/5 p-5">
