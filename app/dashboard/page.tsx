@@ -16,11 +16,23 @@ const modules = [
   { id: "business" as const, name: "Entreprise", label: "BUSINESS CHECK", description: "Préparation à la recherche d'informations professionnelles publiques.", icon: Building2, placeholder: "Nom de l'entreprise" },
 ];
 
+type WebResult = {
+  domain: string;
+  checkedAt: string;
+  source: string;
+  records: { type: string; answers: string[] }[];
+  emailSecurity: { spf: { found: boolean; records: string[] }; dmarc: { found: boolean; records: string[] } };
+  summary: { resolvesToAddress: boolean; hasMailServer: boolean };
+  limitations: string[];
+};
+
 export default function DashboardPage() {
   const [active, setActive] = useState<ModuleId>("web");
   const [query, setQuery] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [webResult, setWebResult] = useState<WebResult | null>(null);
   const current = useMemo(() => modules.find((item) => item.id === active)!, [active]);
 
   function chooseModule(id: ModuleId) {
@@ -28,9 +40,10 @@ export default function DashboardPage() {
     setQuery("");
     setError("");
     setSubmitted(false);
+    setWebResult(null);
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = query.trim();
     setSubmitted(false);
@@ -53,6 +66,26 @@ export default function DashboardPage() {
       return;
     }
     setError("");
+    if (active === "web") {
+      setIsLoading(true);
+      setWebResult(null);
+      try {
+        const response = await fetch("/api/check/web", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: value }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "La vérification a échoué.");
+        setWebResult(data as WebResult);
+        setSubmitted(true);
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : "Impossible de joindre le moteur WEB CHECK.");
+      } finally {
+        setIsLoading(false);
+      }
+      return;
+    }
     setSubmitted(true);
   }
 
@@ -114,17 +147,43 @@ export default function DashboardPage() {
               <label htmlFor="nexus-query" className="mb-2 block text-xs font-medium text-slate-300">Information à examiner</label>
               <div className="flex flex-col gap-3 sm:flex-row">
                 <input id="nexus-query" value={query} onChange={(event) => { setQuery(event.target.value); setError(""); setSubmitted(false); }} placeholder={current.placeholder} className="min-w-0 flex-1 rounded-xl border border-white/10 bg-slate-950/60 px-4 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300/50" />
-                <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-300 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-200"><Search size={16} /> Contrôler le format</button>
+                <button type="submit" disabled={isLoading} className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-300 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-200 disabled:cursor-wait disabled:opacity-60"><Search size={16} /> {isLoading ? "Analyse DNS..." : active === "web" ? "Lancer l'analyse DNS" : "Contrôler le format"}</button>
               </div>
               {error && <p role="alert" className="mt-3 flex items-center gap-2 text-xs text-rose-300"><CircleAlert size={15} />{error}</p>}
             </form>
-            {submitted && (
+            {submitted && active !== "web" && (
               <div className="mt-6 rounded-2xl border border-emerald-300/20 bg-emerald-300/5 p-5">
                 <div className="flex items-center gap-2 text-sm font-semibold text-emerald-200"><CheckCircle2 size={18} /> Format accepté</div>
                 <p className="mt-2 break-all text-sm text-slate-200">{query.trim()}</p>
                 <div className="mt-4 rounded-xl border border-amber-300/15 bg-amber-300/5 p-4">
                   <p className="flex items-center gap-2 text-xs font-semibold text-amber-100"><Activity size={15} /> Analyse approfondie indisponible</p>
                   <p className="mt-2 text-xs leading-5 text-slate-400">Le format est accepté par l'interface. Aucune recherche externe, vérification de réputation ou conclusion sur la fiabilité n'a été effectuée.</p>
+                </div>
+              </div>
+            )}
+            {submitted && active === "web" && webResult && (
+              <div className="mt-6 space-y-4">
+                <div className="rounded-2xl border border-emerald-300/20 bg-emerald-300/5 p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="flex items-center gap-2 text-sm font-semibold text-emerald-200"><CheckCircle2 size={18} /> Analyse DNS terminée</p>
+                    <span className="text-[10px] text-slate-500">{new Date(webResult.checkedAt).toLocaleString("fr-FR")}</span>
+                  </div>
+                  <p className="mt-2 break-all text-sm text-white">{webResult.domain}</p>
+                  <p className="mt-1 text-[11px] text-slate-500">Source : {webResult.source}</p>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4"><p className="text-xs text-slate-400">Résolution A / AAAA</p><p className="mt-2 text-sm font-semibold text-white">{webResult.summary.resolvesToAddress ? "Enregistrement trouvé" : "Aucune adresse observée"}</p></div>
+                  <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4"><p className="text-xs text-slate-400">Serveur e-mail MX</p><p className="mt-2 text-sm font-semibold text-white">{webResult.summary.hasMailServer ? "Enregistrement trouvé" : "Aucun MX observé"}</p></div>
+                  <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4"><p className="text-xs text-slate-400">Protection SPF</p><p className="mt-2 text-sm font-semibold text-white">{webResult.emailSecurity.spf.found ? "Enregistrement trouvé" : "Non détectée"}</p>{webResult.emailSecurity.spf.records.map((record) => <p key={record} className="mt-2 break-all text-[11px] text-slate-500">{record}</p>)}</div>
+                  <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4"><p className="text-xs text-slate-400">Politique DMARC</p><p className="mt-2 text-sm font-semibold text-white">{webResult.emailSecurity.dmarc.found ? "Enregistrement trouvé" : "Non détectée"}</p>{webResult.emailSecurity.dmarc.records.map((record) => <p key={record} className="mt-2 break-all text-[11px] text-slate-500">{record}</p>)}</div>
+                </div>
+                <div className="rounded-xl border border-cyan-300/15 bg-cyan-300/[0.04] p-4">
+                  <p className="text-xs font-semibold text-cyan-100">Enregistrements DNS observés</p>
+                  {webResult.records.map((record) => <div key={record.type} className="mt-3"><p className="text-[10px] font-semibold tracking-wider text-slate-500">{record.type}</p>{record.answers.length ? record.answers.map((answer, index) => <p key={index} className="mt-1 break-all text-xs text-slate-300">{answer}</p>) : <p className="mt-1 text-xs text-slate-600">Aucune réponse</p>}</div>)}
+                </div>
+                <div className="rounded-xl border border-amber-300/15 bg-amber-300/5 p-4">
+                  <p className="text-xs font-semibold text-amber-100">Limites de cette analyse</p>
+                  {webResult.limitations.map((item) => <p key={item} className="mt-2 text-xs leading-5 text-slate-400">• {item}</p>)}
                 </div>
               </div>
             )}
