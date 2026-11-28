@@ -30,3 +30,29 @@ describe("search input validation", () => {
     expect(websiteSearchSchema.safeParse({ query: "file:///etc/passwd" }).success).toBe(false);
   });
 });
+
+import { normalizeDomain } from "../lib/validation/domain";
+
+describe("domain normalization", () => {
+  it("normalizes a domain and removes URL paths", () => {
+    expect(normalizeDomain("https://Example.com/security")).toBe("example.com");
+  });
+
+  it("accepts a bare domain", () => {
+    expect(normalizeDomain("example.com")).toBe("example.com");
+  });
+
+  it("rejects localhost and internal domains", () => {
+    expect(() => normalizeDomain("http://localhost")).toThrow();
+    expect(() => normalizeDomain("service.internal")).toThrow();
+  });
+
+  it("rejects IP addresses and custom ports", () => {
+    expect(() => normalizeDomain("https://127.0.0.1")).toThrow();
+    expect(() => normalizeDomain("https://example.com:8443")).toThrow();
+  });
+
+  it("rejects non-HTTP protocols", () => {
+    expect(() => normalizeDomain("file:///etc/passwd")).toThrow();
+  });
+});
