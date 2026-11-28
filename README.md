@@ -52,6 +52,7 @@ Copie `.env.example` vers `.env.local` si nécessaire. Ne place jamais de vraie 
 - [Architecture](docs/ARCHITECTURE.md)
 - [PHONE CHECK](docs/PHONE-CHECK.md)
 - [EMAIL CHECK](docs/EMAIL-CHECK.md)
+- [BUSINESS CHECK](docs/BUSINESS-CHECK.md)
 - [WEB CHECK](docs/WEB-CHECK.md)
 - [Sécurité et confidentialité](docs/SECURITY.md)
 - [Feuille de route](docs/ROADMAP.md)
