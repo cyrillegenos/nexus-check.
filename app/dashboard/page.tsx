@@ -17,9 +17,10 @@ const modules = [
 ];
 
 type PhoneResult = {
-  input: string; normalized: string; checkedAt: string; format: string;
-  international: boolean; countryCallingCode: string | null;
-  countryOrRegion: string | null; countryStatus: string; limitations: string[];
+  input: string; normalized: string; internationalFormat: string; nationalFormat: string;
+  checkedAt: string; country: string | null; countryCallingCode: string;
+  nationalNumber: string; possible: boolean; valid: boolean; numberType: string;
+  status: "valid" | "possible_but_unconfirmed" | "invalid"; source: string; limitations: string[];
 };
 
 type EmailResult = {
@@ -234,14 +235,15 @@ export default function DashboardPage() {
             </form>
             {submitted && active === "phone" && phoneResult && (
               <div className="mt-6 space-y-4">
-                <div className="rounded-2xl border border-emerald-300/20 bg-emerald-300/5 p-5">
-                  <p className="flex items-center gap-2 text-sm font-semibold text-emerald-200"><CheckCircle2 size={18} /> Format du numéro accepté</p>
-                  <p className="mt-3 break-all text-lg font-semibold text-white">{phoneResult.normalized}</p>
-                  <p className="mt-2 text-[11px] text-slate-500">Contrôle effectué le {new Date(phoneResult.checkedAt).toLocaleString("fr-FR")}</p>
+                <div className={`rounded-2xl border p-5 ${phoneResult.valid ? "border-emerald-300/20 bg-emerald-300/5" : "border-amber-300/20 bg-amber-300/5"}`}>
+                  <p className={`text-sm font-semibold ${phoneResult.valid ? "text-emerald-200" : "text-amber-100"}`}>{phoneResult.valid ? "Numéro valide selon le plan de numérotation" : phoneResult.possible ? "Numéro possible, validité non confirmée" : "Numéro non conforme au plan connu"}</p>
+                  <p className="mt-3 break-all text-lg font-semibold text-white">{phoneResult.internationalFormat}</p>
+                  <p className="mt-1 text-xs text-slate-400">Format national : {phoneResult.nationalFormat}</p>
+                  <p className="mt-2 text-[11px] text-slate-500">Contrôle du {new Date(phoneResult.checkedAt).toLocaleString("fr-FR")} · {phoneResult.source}</p>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4"><p className="text-xs text-slate-400">Préfixe international</p><p className="mt-2 text-sm font-semibold text-white">{phoneResult.countryCallingCode || "Non fourni ou non reconnu"}</p></div>
-                  <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4"><p className="text-xs text-slate-400">Pays / région associé</p><p className="mt-2 text-sm font-semibold text-white">{phoneResult.countryOrRegion || "Indéterminé"}</p></div>
+                  <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4"><p className="text-xs text-slate-400">Pays / indicatif</p><p className="mt-2 text-sm font-semibold text-white">{phoneResult.country || "Non déterminé"} · {phoneResult.countryCallingCode}</p></div>
+                  <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4"><p className="text-xs text-slate-400">Type de ligne théorique</p><p className="mt-2 text-sm font-semibold text-white">{phoneResult.numberType}</p></div>
                 </div>
                 <div className="rounded-xl border border-amber-300/15 bg-amber-300/5 p-4"><p className="text-xs font-semibold text-amber-100">Limites de PHONE CHECK</p>{phoneResult.limitations.map((item) => <p key={item} className="mt-2 text-xs leading-5 text-slate-400">• {item}</p>)}</div>
               </div>
