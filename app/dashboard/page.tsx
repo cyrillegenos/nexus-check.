@@ -13,7 +13,7 @@ const modules = [
   { id: "phone" as const, name: "Téléphone", label: "PHONE CHECK", description: "Contrôle du format et préparation à l'analyse des signalements publics.", icon: Phone, placeholder: "+225 07 00 00 00 00" },
   { id: "email" as const, name: "Adresse e-mail", label: "EMAIL CHECK", description: "Contrôle de syntaxe et préparation à l'analyse du domaine et de ses protections.", icon: Mail, placeholder: "contact@exemple.com" },
   { id: "web" as const, name: "Site web", label: "WEB CHECK", description: "Contrôle de l'URL avant l'analyse du certificat et des signaux publics.", icon: Globe2, placeholder: "https://exemple.com" },
-  { id: "business" as const, name: "Entreprise", label: "BUSINESS CHECK", description: "Préparation à la recherche d'informations professionnelles publiques.", icon: Building2, placeholder: "Nom de l'entreprise" },
+  { id: "business" as const, name: "Entreprise", label: "BUSINESS CHECK", description: "Recherche guidée dans le registre officiel public des entreprises en Côte d'Ivoire.", icon: Building2, placeholder: "Nom commercial ou numéro RCCM" },
 ];
 
 type PhoneResult = {
@@ -30,6 +30,8 @@ type EmailResult = {
   dkim: { status: string; reason: string };
   limitations: string[];
 };
+
+type BusinessResult = { query: string; checkedAt: string; source: string; sourceUrl: string; limitations: string[]; };
 
 type WebResult = {
   domain: string;
@@ -65,6 +67,7 @@ export default function DashboardPage() {
   const [webResult, setWebResult] = useState<WebResult | null>(null);
   const [emailResult, setEmailResult] = useState<EmailResult | null>(null);
   const [phoneResult, setPhoneResult] = useState<PhoneResult | null>(null);
+  const [businessResult, setBusinessResult] = useState<BusinessResult | null>(null);
   const current = useMemo(() => modules.find((item) => item.id === active)!, [active]);
 
   function chooseModule(id: ModuleId) {
@@ -75,6 +78,7 @@ export default function DashboardPage() {
     setWebResult(null);
     setEmailResult(null);
     setPhoneResult(null);
+    setBusinessResult(null);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -148,6 +152,21 @@ export default function DashboardPage() {
       }
       return;
     }
+    if (active === "business") {
+      setBusinessResult({
+        query: value,
+        checkedAt: new Date().toISOString(),
+        source: "Tribunal de commerce d’Abidjan · Registre du commerce",
+        sourceUrl: "https://www.tribunalcommerceabidjan.ci/rc",
+        limitations: [
+          "Cette étape ouvre le registre officiel pour une recherche manuelle. NEXUS CHECK ne récupère ni ne certifie automatiquement une fiche d’entreprise.",
+          "Une absence de résultat peut venir d’une variante de nom, d’une autre juridiction ou d’une mise à jour du registre.",
+          "Avant tout paiement ou contrat, demandez un extrait récent et vérifiez les coordonnées par un canal indépendant."
+        ]
+      });
+      setSubmitted(true);
+      return;
+    }
     setSubmitted(true);
   }
 
@@ -174,7 +193,7 @@ export default function DashboardPage() {
         </div>
         <div className="mt-10 rounded-2xl border border-emerald-300/15 bg-emerald-300/5 p-4">
           <div className="flex items-center gap-2 text-xs font-medium text-emerald-200"><span className="h-2 w-2 rounded-full bg-emerald-300" /> Interface opérationnelle</div>
-          <p className="mt-2 text-xs leading-5 text-slate-500">PHONE CHECK effectue un contrôle de format sans identification privée. EMAIL CHECK et WEB CHECK interrogent des sources DNS publiques. BUSINESS CHECK est en préparation.</p>
+          <p className="mt-2 text-xs leading-5 text-slate-500">PHONE CHECK contrôle la structure et les préfixes. EMAIL CHECK et WEB CHECK interrogent des sources DNS publiques. BUSINESS CHECK guide vers le registre officiel ivoirien.</p>
         </div>
         <a href="/" className="mt-8 inline-flex items-center gap-2 text-xs text-slate-500 transition hover:text-cyan-200"><ArrowLeft size={14} /> Retour à l'accueil</a>
       </aside>
@@ -240,7 +259,19 @@ export default function DashboardPage() {
                 <div className="rounded-xl border border-amber-300/15 bg-amber-300/5 p-4"><p className="text-xs font-semibold text-amber-100">Limites de cette analyse</p>{emailResult.limitations.map((item) => <p key={item} className="mt-2 text-xs leading-5 text-slate-400">• {item}</p>)}</div>
               </div>
             )}
-            {submitted && active !== "web" && active !== "email" && (
+            {submitted && active === "business" && businessResult && (
+              <div className="mt-6 space-y-4">
+                <div className="rounded-2xl border border-cyan-300/20 bg-cyan-300/[0.05] p-5">
+                  <p className="text-sm font-semibold text-cyan-100">Recherche officielle prête</p>
+                  <p className="mt-3 break-all text-sm text-white">{businessResult.query}</p>
+                  <p className="mt-2 text-[11px] text-slate-500">Préparée le {new Date(businessResult.checkedAt).toLocaleString("fr-FR")}</p>
+                  <a href={businessResult.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-cyan-300 px-4 py-3 text-sm font-semibold text-slate-950 hover:bg-cyan-200">Ouvrir le registre officiel <ArrowUpRight size={15} /></a>
+                  <p className="mt-3 text-xs text-slate-400">Source : {businessResult.source}</p>
+                </div>
+                <div className="rounded-xl border border-amber-300/15 bg-amber-300/5 p-4"><p className="text-xs font-semibold text-amber-100">À savoir</p>{businessResult.limitations.map((item) => <p key={item} className="mt-2 text-xs leading-5 text-slate-400">• {item}</p>)}</div>
+              </div>
+            )}
+            {submitted && active === "phone" && (
               <div className="mt-6 rounded-2xl border border-emerald-300/20 bg-emerald-300/5 p-5">
                 <div className="flex items-center gap-2 text-sm font-semibold text-emerald-200"><CheckCircle2 size={18} /> Format accepté</div>
                 <p className="mt-2 break-all text-sm text-slate-200">{query.trim()}</p>
@@ -320,7 +351,7 @@ export default function DashboardPage() {
             <div className="panel rounded-3xl p-5">
               <div className="flex items-center gap-2 text-sm font-semibold text-white"><ShieldEllipsis size={18} className="text-cyan-300" /> État des moteurs</div>
               <div className="mt-5 space-y-4">
-                {[{name:"Téléphone",state:"En préparation"},{name:"E-mail",state:"Actif"},{name:"Web",state:"Actif"},{name:"Entreprise",state:"En préparation"}].map((item) => <div key={item.name} className="flex items-center justify-between text-xs"><span className="text-slate-400">{item.name}</span><span className={`rounded-full border px-2 py-1 text-[10px] ${item.state === "Actif" ? "border-emerald-300/20 bg-emerald-300/5 text-emerald-200" : "border-amber-300/15 bg-amber-300/5 text-amber-200"}`}>{item.state}</span></div>)}
+                {[{name:"Téléphone",state:"Actif"},{name:"E-mail",state:"Actif"},{name:"Web",state:"Actif"},{name:"Entreprise",state:"Guidé"}].map((item) => <div key={item.name} className="flex items-center justify-between text-xs"><span className="text-slate-400">{item.name}</span><span className={`rounded-full border px-2 py-1 text-[10px] ${item.state === "Actif" ? "border-emerald-300/20 bg-emerald-300/5 text-emerald-200" : "border-amber-300/15 bg-amber-300/5 text-amber-200"}`}>{item.state}</span></div>)}
               </div>
             </div>
             <div className="rounded-3xl border border-cyan-300/15 bg-cyan-300/[0.04] p-5">
