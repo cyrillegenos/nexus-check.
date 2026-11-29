@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   ArrowUpRight,
   Building2,
@@ -41,12 +42,12 @@ export default function Home() {
   return (
     <main className="grid-glow min-h-screen overflow-hidden">
       <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-6 sm:px-8">
-        <a href="/" className="flex items-center gap-3" aria-label="NEXUS CHECK accueil">
+        <Link href="/" className="flex items-center gap-3" aria-label="NEXUS CHECK accueil">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-300/30 bg-cyan-300/10 text-cyan-200">
             <ShieldCheck size={22} />
           </span>
           <span className="text-sm font-bold tracking-[0.22em] text-white">NEXUS<span className="text-cyan-300"> CHECK</span></span>
-        </a>
+        </Link>
         <div className="hidden items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/5 px-3 py-1.5 text-xs text-emerald-200 sm:flex">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
           PLATEFORME EN CONSTRUCTION
@@ -97,7 +98,7 @@ export default function Home() {
               <span className="rounded-lg border border-cyan-300/20 bg-cyan-300/10 p-2 text-cyan-200"><ShieldCheck size={20} /></span>
             </div>
             <div className="mt-6 rounded-2xl border border-dashed border-cyan-300/25 bg-slate-950/30 p-5">
-              <p className="text-xs text-slate-500">APERÇU DU MOTEUR D'ANALYSE</p>
+              <p className="text-xs text-slate-500">APERÇU DU MOTEUR D&apos;ANALYSE</p>
               <div className="mt-5 flex items-center gap-4">
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-300/10 text-cyan-200"><Activity size={25} /></div>
                 <div>
@@ -126,7 +127,7 @@ export default function Home() {
         <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
             <p className="text-xs tracking-[0.2em] text-cyan-300">OUTILS DE VÉRIFICATION</p>
-            <h2 className="mt-2 text-2xl font-semibold text-white sm:text-3xl">Un point d'entrée. Plusieurs angles d'analyse.</h2>
+            <h2 className="mt-2 text-2xl font-semibold text-white sm:text-3xl">Un point d&apos;entrée. Plusieurs angles d&apos;analyse.</h2>
           </div>
           <p className="max-w-md text-sm leading-6 text-slate-500">Les modules sont présentés ici comme aperçu. Les moteurs de vérification seront activés progressivement.</p>
         </div>
