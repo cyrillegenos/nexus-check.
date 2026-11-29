@@ -5,21 +5,21 @@
 - [x] Initialiser Next.js, TypeScript et Tailwind
 - [x] Créer l'identité visuelle Dark Tech
 - [x] Documenter architecture, sécurité et feuille de route
-- [ ] Vérifier installation, build et déploiement initial
+- [x] Vérifier installation, build et déploiement initial
 
 ## Phase 1 : interface
 - [x] Page d'accueil responsive
-- [ ] Navigation et tableau de bord
-- [ ] Formulaires distincts par module
-- [ ] États de chargement, erreur, inconnu et résultat
+- [x] Navigation et tableau de bord
+- [x] Formulaire dynamique adapté aux modules
+- [x] États de chargement, erreur et résultat (états inconnus à harmoniser dans le moteur commun)
 - [ ] Accessibilité clavier et mobile
 
 ## Phase 2 : moteurs de vérification
-- [ ] Phone Check : format et métadonnées publiques non sensibles
-- [ ] Email Check : syntaxe, DNS/MX, SPF, DKIM, DMARC
-- [ ] Web Check : TLS, RDAP et réputation via sources autorisées
-- [ ] Business Check : registres et sources officielles
-- [ ] Tests unitaires et tests d'intégration
+- [x] Phone Check : format et métadonnées publiques non sensibles
+- [x] Email Check : syntaxe, DNS/MX, SPF, DKIM sur sélecteurs courants, DMARC
+- [x] Web Check : DNS, RDAP et Certificate Transparency (TLS direct et réputation restent à faire)
+- [x] Business Check : accès guidé au registre officiel, consultation manuelle
+- [x] Tests unitaires de validation et du moteur de signaux (tests d'intégration à compléter)
 
 ## Phase 3 : empreinte numérique personnelle
 - [x] Recherche guidée de mentions publiques exactes pour une adresse ou un numéro
@@ -29,10 +29,10 @@
 - [ ] Historique privé des vérifications et suivi des demandes de suppression
 
 ## Phase 4 : moteur de risque
-- [ ] Schéma commun des indicateurs
-- [ ] Provenance, fraîcheur et confiance
-- [ ] Score explicable et règles documentées
-- [ ] Gestion des résultats contradictoires et inconnus
+- [x] Schéma commun des indicateurs
+- [x] Champs de provenance, fraîcheur et confiance définis (raccordement aux résultats à compléter)
+- [x] Priorité de revue explicable et règles documentées (sans probabilité de fraude)
+- [x] Gestion des résultats contradictoires et inconnus
 
 ## Phase 5 : NEXUS AI
 - [ ] Synthèse des seuls éléments vérifiés
