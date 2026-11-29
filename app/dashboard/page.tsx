@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   Activity, ArrowLeft, ArrowUpRight, Building2, CheckCircle2,
   CircleAlert, Globe2, LayoutDashboard, LockKeyhole, Mail,
@@ -175,10 +176,10 @@ export default function DashboardPage() {
   return (
     <main className="min-h-screen lg:grid lg:grid-cols-[260px_1fr]">
       <aside className="border-b border-white/10 bg-slate-950/40 p-5 lg:min-h-screen lg:border-b-0 lg:border-r">
-        <a href="/" className="flex items-center gap-3">
+        <Link href="/" className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-300/30 bg-cyan-300/10 text-cyan-200"><ShieldCheck size={22} /></span>
           <span className="text-sm font-bold tracking-[0.2em] text-white">NEXUS<span className="text-cyan-300"> CHECK</span></span>
-        </a>
+        </Link>
         <div className="mt-10">
           <p className="mb-3 px-3 text-[10px] font-semibold tracking-[0.2em] text-slate-600">ESPACE DE TRAVAIL</p>
           <a href="/dashboard" className="flex items-center gap-3 rounded-xl border border-cyan-300/15 bg-cyan-300/10 px-3 py-3 text-sm text-cyan-100"><LayoutDashboard size={17} /> Tableau de bord</a>
@@ -198,7 +199,7 @@ export default function DashboardPage() {
           <div className="flex items-center gap-2 text-xs font-medium text-emerald-200"><span className="h-2 w-2 rounded-full bg-emerald-300" /> Interface opérationnelle</div>
           <p className="mt-2 text-xs leading-5 text-slate-500">PHONE CHECK contrôle la structure et les préfixes. EMAIL CHECK et WEB CHECK interrogent des sources DNS publiques. BUSINESS CHECK guide vers le registre officiel ivoirien.</p>
         </div>
-        <a href="/" className="mt-8 inline-flex items-center gap-2 text-xs text-slate-500 transition hover:text-cyan-200"><ArrowLeft size={14} /> Retour à l'accueil</a>
+        <Link href="/" className="mt-8 inline-flex items-center gap-2 text-xs text-slate-500 transition hover:text-cyan-200"><ArrowLeft size={14} /> Retour à l&apos;accueil</Link>
       </aside>
 
       <section className="min-w-0 px-5 py-7 sm:px-8 lg:px-10 lg:py-10">
@@ -293,11 +294,11 @@ export default function DashboardPage() {
                   <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4"><p className="text-xs text-slate-400">Politique DMARC</p><p className="mt-2 text-sm font-semibold text-white">{webResult.emailSecurity.dmarc.found ? "Enregistrement trouvé" : "Non détectée"}</p>{webResult.emailSecurity.dmarc.records.map((record) => <p key={record} className="mt-2 break-all text-[11px] text-slate-500">{record}</p>)}</div>
                 </div>
                 <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4">
-                  <p className="text-xs font-semibold text-white">Informations d'enregistrement (RDAP)</p>
+                  <p className="text-xs font-semibold text-white">Informations d&apos;enregistrement (RDAP)</p>
                   {webResult.registration.status === "available" ? (
                     <div className="mt-3 grid gap-3 sm:grid-cols-2">
                       <div><p className="text-[10px] text-slate-500">Nom enregistré</p><p className="mt-1 break-all text-xs text-slate-200">{webResult.registration.name || webResult.domain}</p></div>
-                      <div><p className="text-[10px] text-slate-500">Bureau d'enregistrement</p><p className="mt-1 text-xs text-slate-200">{webResult.registration.registrar || "Non communiqué"}</p></div>
+                      <div><p className="text-[10px] text-slate-500">Bureau d&apos;enregistrement</p><p className="mt-1 text-xs text-slate-200">{webResult.registration.registrar || "Non communiqué"}</p></div>
                       <div><p className="text-[10px] text-slate-500">Date de création</p><p className="mt-1 text-xs text-slate-200">{webResult.registration.createdAt ? new Date(webResult.registration.createdAt).toLocaleDateString("fr-FR") : "Non communiquée"}</p></div>
                       <div><p className="text-[10px] text-slate-500">Expiration déclarée</p><p className="mt-1 text-xs text-slate-200">{webResult.registration.expiresAt ? new Date(webResult.registration.expiresAt).toLocaleDateString("fr-FR") : "Non communiquée"}</p></div>
                       <div className="sm:col-span-2"><p className="text-[10px] text-slate-500">Serveurs DNS</p><p className="mt-1 break-all text-xs text-slate-300">{webResult.registration.nameservers?.join(", ") || "Non communiqués"}</p></div>
@@ -327,7 +328,7 @@ export default function DashboardPage() {
                       {webResult.certificateTransparency.status === "no_records" ? "Aucun certificat correspondant n'a été retourné par le journal consulté." : webResult.certificateTransparency.status === "too_large" ? "La réponse du journal dépasse la limite de sécurité." : "Le journal de transparence est temporairement indisponible."}
                     </p>
                   )}
-                  <p className="mt-3 text-[10px] leading-4 text-amber-200/70">Important : ces entrées attestent de publications dans des journaux CT. Elles ne prouvent pas qu'un certificat est actuellement installé ou valide sur le serveur.</p>
+                  <p className="mt-3 text-[10px] leading-4 text-amber-200/70">Important : ces entrées attestent de publications dans des journaux CT. Elles ne prouvent pas qu&apos;un certificat est actuellement installé ou valide sur le serveur.</p>
                 </div>
                 <div className="rounded-xl border border-cyan-300/15 bg-cyan-300/[0.04] p-4">
                   <p className="text-xs font-semibold text-cyan-100">Enregistrements DNS observés</p>
@@ -339,7 +340,7 @@ export default function DashboardPage() {
                 </div>
               </div>
             )}
-            <p className="mt-6 text-[11px] leading-5 text-slate-600">Conseil : n'entrez pas de mot de passe, de code de validation, de donnée bancaire ou d'information privée.</p>
+            <p className="mt-6 text-[11px] leading-5 text-slate-600">Conseil : n&apos;entrez pas de mot de passe, de code de validation, de donnée bancaire ou d&apos;information privée.</p>
           </section>
 
           <aside className="space-y-5">
@@ -351,7 +352,7 @@ export default function DashboardPage() {
             </div>
             <div className="rounded-3xl border border-cyan-300/15 bg-cyan-300/[0.04] p-5">
               <p className="text-xs font-semibold text-cyan-100">Une règle fondamentale</p>
-              <p className="mt-2 text-sm leading-6 text-slate-400">Un résultat inconnu n'est pas un résultat négatif. NEXUS CHECK affichera les sources, la date et les limites avant toute conclusion.</p>
+              <p className="mt-2 text-sm leading-6 text-slate-400">Un résultat inconnu n&apos;est pas un résultat négatif. NEXUS CHECK affichera les sources, la date et les limites avant toute conclusion.</p>
             </div>
           </aside>
         </div>
