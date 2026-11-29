@@ -58,12 +58,13 @@ Copie `.env.example` vers `.env.local` si nécessaire. Ne place jamais de vraie 
 - [EMAIL CHECK](docs/EMAIL-CHECK.md)
 - [BUSINESS CHECK](docs/BUSINESS-CHECK.md)
 - [WEB CHECK](docs/WEB-CHECK.md)
+- [Moteur d'évaluation des signaux](docs/RISK-ENGINE.md)
 - [Sécurité et confidentialité](docs/SECURITY.md)
 - [Feuille de route](docs/ROADMAP.md)
 
 ## État du projet
 
-Phase 1 : interface publique, WEB CHECK (DNS, RDAP, Certificate Transparency), EMAIL CHECK (MX, SPF, DMARC, DKIM sur sélecteurs courants), PHONE CHECK v1 (structure et préfixes) et BUSINESS CHECK guidé vers le registre officiel ivoirien.
+Déploiement public actif. La CI valide ESLint, TypeScript, tests et build. Les modules PHONE, EMAIL, WEB et BUSINESS disposent de premières fonctions de vérification ou de parcours guidés. Le moteur commun d'évaluation des signaux est initialisé ; son raccordement à chaque module reste la prochaine étape.
 
 ## Licence
 
